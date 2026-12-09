@@ -27,6 +27,18 @@ export default async function PrintLabSlip({
     <div className="field">
       <span>{label}</span>
       <strong>{value || "—"}</strong>
+      <a
+  href={`/workspace/orders/${order.id}/print`}
+  target="_blank"
+  style={{
+    display: "inline-block",
+    marginTop: 8,
+    color: "#1d4ed8",
+    fontWeight: 700
+  }}
+>
+  Print Lab Slip →
+</a>
     </div>
   );
 
