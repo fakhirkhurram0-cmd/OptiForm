@@ -23,146 +23,189 @@ export default async function PrintLabSlip({
 
   if (!order) notFound();
 
-  const row = (label: string, value: string | null) => (
-    <div className="field">
-      <span>{label}</span>
-      <strong>{value || "—"}</strong>
-      <a
-  href={`/workspace/orders/${order.id}/print`}
-  target="_blank"
-  style={{
-    display: "inline-block",
-    marginTop: 8,
+  const fieldStyle = {
+    borderBottom: "1px solid #cbd5e1",
+    padding: "12px 5px",
+  };
+
+  const headingStyle = {
     color: "#1d4ed8",
-    fontWeight: 700
-  }}
->
-  Print Lab Slip →
-</a>
-    </div>
-  );
+    fontSize: 15,
+    marginTop: 28,
+    marginBottom: 12,
+  };
 
   return (
-    <main className="sheet">
-      <div className="top">
+    <main style={{
+      maxWidth: 850,
+      margin: "30px auto",
+      padding: 35,
+      background: "white",
+      color: "#172554",
+      fontFamily: "Arial, sans-serif",
+      border: "1px solid #e2e8f0"
+    }}>
+
+      <header style={{
+        display: "flex",
+        justifyContent: "space-between",
+        flexWrap: "wrap",
+        gap: 20
+      }}>
         <div>
-          <h1>OPTIFORM</h1>
-          <p>OPTICAL LABORATORY ORDER</p>
+          <h1 style={{ fontSize: 34, letterSpacing: 3, margin: 0 }}>
+            OPTIFORM
+          </h1>
+          <p style={{ color: "#64748b" }}>
+            OPTICAL LABORATORY ORDER
+          </p>
         </div>
-        <div className="number">
-          <span>ORDER NUMBER</span>
-          <strong>{order.order_number}</strong>
+
+        <div style={{ textAlign: "right" }}>
+          <small>ORDER NUMBER</small>
+          <h3>{order.order_number}</h3>
           <p>{order.order_date}</p>
         </div>
+      </header>
+
+      <hr style={{ border: 0, borderTop: "2px solid #1d4ed8" }} />
+
+      <h2 style={headingStyle}>CUSTOMER INFORMATION</h2>
+
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(2, 1fr)",
+        gap: 15
+      }}>
+        <div style={fieldStyle}>
+          <small>Customer Name</small>
+          <br />
+          <strong>{order.customers?.full_name || "—"}</strong>
+        </div>
+
+        <div style={fieldStyle}>
+          <small>Phone Number</small>
+          <br />
+          <strong>{order.customers?.phone || "—"}</strong>
+        </div>
+
+        <div style={fieldStyle}>
+          <small>Address</small>
+          <br />
+          <strong>{order.customers?.address || "—"}</strong>
+        </div>
       </div>
 
-      <hr />
+      <h2 style={headingStyle}>PRESCRIPTION DETAILS</h2>
 
-      <h2>CUSTOMER INFORMATION</h2>
-      <div className="customer">
-        {row("Customer Name", order.customers?.full_name)}
-        {row("Phone Number", order.customers?.phone)}
-        {row("Address", order.customers?.address)}
+      <div style={{ overflowX: "auto" }}>
+        <table style={{
+          width: "100%",
+          borderCollapse: "collapse",
+          textAlign: "center"
+        }}>
+          <thead>
+            <tr style={{ background: "#172554", color: "white" }}>
+              {["EYE", "SPH", "CYL", "AXIS", "ADD"].map(item => (
+                <th key={item} style={{ padding: 13 }}>{item}</th>
+              ))}
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td style={fieldStyle}>RIGHT (OD)</td>
+              <td style={fieldStyle}>{order.right_sph || "—"}</td>
+              <td style={fieldStyle}>{order.right_cyl || "—"}</td>
+              <td style={fieldStyle}>{order.right_axis || "—"}</td>
+              <td style={fieldStyle}>{order.right_add || "—"}</td>
+            </tr>
+
+            <tr>
+              <td style={fieldStyle}>LEFT (OS)</td>
+              <td style={fieldStyle}>{order.left_sph || "—"}</td>
+              <td style={fieldStyle}>{order.left_cyl || "—"}</td>
+              <td style={fieldStyle}>{order.left_axis || "—"}</td>
+              <td style={fieldStyle}>{order.left_add || "—"}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
-      <h2>PRESCRIPTION DETAILS</h2>
+      <h2 style={headingStyle}>LENS & FRAME DETAILS</h2>
 
-      <table>
-        <thead>
-          <tr>
-            <th>EYE</th>
-            <th>SPH</th>
-            <th>CYL</th>
-            <th>AXIS</th>
-            <th>ADD</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>RIGHT (OD)</td>
-            <td>{order.right_sph || "—"}</td>
-            <td>{order.right_cyl || "—"}</td>
-            <td>{order.right_axis || "—"}</td>
-            <td>{order.right_add || "—"}</td>
-          </tr>
-          <tr>
-            <td>LEFT (OS)</td>
-            <td>{order.left_sph || "—"}</td>
-            <td>{order.left_cyl || "—"}</td>
-            <td>{order.left_axis || "—"}</td>
-            <td>{order.left_add || "—"}</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div className="details">
-        {row("PD (mm)", order.pd)}
-        {row("Lens Type", order.lens_type)}
-        {row("Lens Coating", order.lens_coating)}
-        {row("Frame Details", order.frame_details)}
-        {row("Laboratory", order.lab_name)}
-        {row("Order Status", order.status)}
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(2, 1fr)",
+        gap: 15
+      }}>
+        {[
+          ["PD (mm)", order.pd],
+          ["Lens Type", order.lens_type],
+          ["Lens Coating", order.lens_coating],
+          ["Frame Details", order.frame_details],
+          ["Laboratory", order.lab_name],
+          ["Order Status", order.status]
+        ].map(([label, value]) => (
+          <div key={label} style={fieldStyle}>
+            <small>{label}</small>
+            <br />
+            <strong>{value || "—"}</strong>
+          </div>
+        ))}
       </div>
 
-      <h2>ADDITIONAL INSTRUCTIONS</h2>
-      <div className="notes">{order.notes || "No additional instructions."}</div>
+      <h2 style={headingStyle}>ADDITIONAL INSTRUCTIONS</h2>
 
-      <div className="signatures">
-        <div>Customer Signature</div>
-        <div>Authorized Signature</div>
+      <div style={{
+        border: "1px solid #cbd5e1",
+        padding: 18,
+        minHeight: 65
+      }}>
+        {order.notes || "No additional instructions."}
       </div>
 
-      <footer>OPTIFORM — SMART OPTICAL BUSINESS MANAGEMENT</footer>
+      <div style={{
+        display: "flex",
+        justifyContent: "space-between",
+        marginTop: 85,
+        gap: 30
+      }}>
+        <div style={{
+          width: "40%",
+          borderTop: "1px solid #172554",
+          paddingTop: 10
+        }}>
+          Customer Signature
+        </div>
 
-      <div className="print">
-  Open browser menu → Print → Save as PDF
-</div>
-        Use your browser's Print option to save as PDF
-      </button>
+        <div style={{
+          width: "40%",
+          borderTop: "1px solid #172554",
+          paddingTop: 10
+        }}>
+          Authorized Signature
+        </div>
+      </div>
 
-      <style>{`
-        * { box-sizing: border-box; }
-        body { background: #eef2f7; margin: 0; }
-        .sheet {
-          background: white;
-          color: #172554;
-          max-width: 850px;
-          margin: 35px auto;
-          padding: 45px;
-          font-family: Arial, sans-serif;
-          box-shadow: 0 4px 25px #0001;
-        }
-        .top { display:flex; justify-content:space-between; gap:20px; }
-        h1 { font-size:34px; margin:0; letter-spacing:3px; }
-        .top p { color:#64748b; font-size:12px; }
-        .number { text-align:right; }
-        .number span { font-size:11px; color:#64748b; display:block; }
-        .number strong { font-size:17px; }
-        hr { border:0; border-top:2px solid #1d4ed8; margin:25px 0; }
-        h2 { font-size:15px; margin:28px 0 15px; color:#1d4ed8; }
-        .customer, .details {
-          display:grid;
-          grid-template-columns:repeat(2,1fr);
-          gap:15px;
-        }
-        .field { border-bottom:1px solid #dbe3ef; padding:10px 0; }
-        .field span { display:block; font-size:11px; color:#64748b; margin-bottom:5px; }
-        .field strong { font-size:14px; }
-        table { width:100%; border-collapse:collapse; text-align:center; }
-        th { background:#172554; color:white; padding:13px 7px; font-size:12px; }
-        td { border:1px solid #dbe3ef; padding:15px 7px; font-size:14px; }
-        .notes { min-height:65px; border:1px solid #dbe3ef; padding:15px; font-size:13px; }
-        .signatures { display:flex; justify-content:space-between; margin-top:75px; }
-        .signatures div { width:40%; border-top:1px solid #172554; padding-top:10px; font-size:12px; }
-        footer { text-align:center; margin-top:45px; color:#64748b; font-size:10px; letter-spacing:1px; }
-        .print { margin-top:25px; padding:12px; background:#172554; color:white; border:0; border-radius:8px; }
-        @media print {
-          body { background:white; }
-          .sheet { margin:0; padding:20px; max-width:none; box-shadow:none; }
-          .print { display:none; }
-          @page { size:A4; margin:12mm; }
-        }
-      `}</style>
+      <footer style={{
+        textAlign: "center",
+        marginTop: 50,
+        fontSize: 11,
+        color: "#64748b"
+      }}>
+        OPTIFORM — SMART OPTICAL BUSINESS MANAGEMENT
+      </footer>
+
+      <p style={{
+        textAlign: "center",
+        marginTop: 25,
+        color: "#64748b",
+        fontSize: 12
+      }}>
+        To save as PDF, open your browser menu and select Print.
+      </p>
+
     </main>
   );
-}
+          }
