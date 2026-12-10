@@ -5,20 +5,40 @@ import { useMemo, useState, useTransition } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Activity, ArrowDownUp, CheckCircle2, ChevronDown, Clock3,
-  FilePlus2, Filter, LoaderCircle, Plus, Search, ScanEye,
-  X, Pencil, Trash2, Eye, Sparkles, RefreshCw
+  Activity,
+  ArrowDownUp,
+  CheckCircle2,
+  ChevronDown,
+  Clock3,
+  FilePlus2,
+  Filter,
+  LoaderCircle,
+  Plus,
+  Search,
+  ScanEye,
+  X,
+  Pencil,
+  Trash2,
+  Eye,
+  Sparkles,
+  RefreshCw,
 } from "lucide-react";
+
 import {
   createOrder,
   updateOrderStatus,
   updateOrder,
-  deleteOrder
+  deleteOrder,
 } from "./actions";
 
 type OrderStatus =
-  | "draft" | "submitted" | "in_progress" | "ready"
-  | "dispatched" | "completed" | "cancelled";
+  | "draft"
+  | "submitted"
+  | "in_progress"
+  | "ready"
+  | "dispatched"
+  | "completed"
+  | "cancelled";
 
 type OrderType = "single_vision" | "bifocal" | "progressive";
 
@@ -58,7 +78,9 @@ function orderCode(number: number) {
 
 function dateLabel(value: string) {
   const date = new Date(value);
+
   if (Number.isNaN(date.getTime())) return "—";
+
   return new Intl.DateTimeFormat("en", {
     day: "2-digit",
     month: "short",
@@ -75,6 +97,14 @@ function fieldValue(
   key: string
 ) {
   return object?.[key] ?? "";
+}
+
+function displayValue(value: any) {
+  if (value === null || value === undefined || value === "") {
+    return "—";
+  }
+
+  return String(value);
 }
 
 export function OrderWorkspace({
@@ -96,6 +126,7 @@ export function OrderWorkspace({
   const [filter, setFilter] = useState("all");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+
   const [busy, startTransition] = useTransition();
 
   const visibleOrders = useMemo(
@@ -144,6 +175,7 @@ export function OrderWorkspace({
 
   function closeForm() {
     if (busy) return;
+
     setShowForm(false);
     setEditingOrder(null);
   }
@@ -157,24 +189,28 @@ export function OrderWorkspace({
     const formData = new FormData(event.currentTarget);
 
     startTransition(async () => {
-      const result = editingOrder
-        ? await updateOrder(formData)
-        : await createOrder(formData);
+      try {
+        const result = editingOrder
+          ? await updateOrder(formData)
+          : await createOrder(formData);
 
-      if (!result.ok) {
-        setError(result.error);
-        return;
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+
+        setNotice(
+          editingOrder
+            ? "Order updated successfully."
+            : "Order created successfully."
+        );
+
+        setShowForm(false);
+        setEditingOrder(null);
+        router.refresh();
+      } catch {
+        setError("Something went wrong. Please try again.");
       }
-
-      setNotice(
-        editingOrder
-          ? "Order updated successfully."
-          : "Order created successfully."
-      );
-
-      setShowForm(false);
-      setEditingOrder(null);
-      router.refresh();
     });
   }
 
@@ -183,13 +219,17 @@ export function OrderWorkspace({
     setNotice("");
 
     startTransition(async () => {
-      const result = await updateOrderStatus(orderId, status);
+      try {
+        const result = await updateOrderStatus(orderId, status);
 
-      if (!result.ok) {
-        setError(result.error);
-      } else {
-        setNotice("Order status updated.");
-        router.refresh();
+        if (!result.ok) {
+          setError(result.error);
+        } else {
+          setNotice("Order status updated.");
+          router.refresh();
+        }
+      } catch {
+        setError("Unable to update order status.");
       }
     });
   }
@@ -207,14 +247,20 @@ export function OrderWorkspace({
     setNotice("");
 
     startTransition(async () => {
-      const result = await deleteOrder(order.id);
+      try {
+        const result = await deleteOrder(order.id);
 
-      if (!result.ok) {
-        setError(result.error);
-      } else {
-        setNotice(`${orderCode(order.order_number)} deleted successfully.`);
-        setViewingOrder(null);
-        router.refresh();
+        if (!result.ok) {
+          setError(result.error);
+        } else {
+          setNotice(
+            `${orderCode(order.order_number)} deleted successfully.`
+          );
+          setViewingOrder(null);
+          router.refresh();
+        }
+      } catch {
+        setError("Unable to delete this order.");
       }
     });
   }
@@ -233,6 +279,7 @@ export function OrderWorkspace({
           <span className="user-avatar">
             {userName.slice(0, 1).toUpperCase()}
           </span>
+
           <span>{userName}</span>
 
           <form action="/auth/signout" method="post">
@@ -252,7 +299,8 @@ export function OrderWorkspace({
             </span>
 
             <h1>
-              Welcome back, <span className="gradient-text">{userName}.</span>
+              Welcome back,{" "}
+              <span className="gradient-text">{userName}.</span>
             </h1>
 
             <p className="muted">
@@ -260,7 +308,11 @@ export function OrderWorkspace({
             </p>
           </div>
 
-          <button className="btn btn-primary" onClick={openCreate}>
+          <button
+            className="btn btn-primary"
+            onClick={openCreate}
+            disabled={busy}
+          >
             <Plus size={17} />
             Create new order
           </button>
@@ -271,6 +323,7 @@ export function OrderWorkspace({
             <Sparkles size={17} />
             <span>YOUR OPTICAL BUSINESS OVERVIEW</span>
           </div>
+
           <span>Live account records</span>
         </div>
 
@@ -278,7 +331,11 @@ export function OrderWorkspace({
           <div className="notice notice-success">
             <CheckCircle2 size={16} />
             {notice}
-            <button onClick={() => setNotice("")} aria-label="Dismiss">
+
+            <button
+              onClick={() => setNotice("")}
+              aria-label="Dismiss"
+            >
               <X size={15} />
             </button>
           </div>
@@ -287,7 +344,11 @@ export function OrderWorkspace({
         {error && (
           <div className="notice notice-error">
             {error}
-            <button onClick={() => setError("")} aria-label="Dismiss">
+
+            <button
+              onClick={() => setError("")}
+              aria-label="Dismiss"
+            >
               <X size={15} />
             </button>
           </div>
@@ -298,6 +359,7 @@ export function OrderWorkspace({
             <div className="stat-icon">
               <FilePlus2 size={19} />
             </div>
+
             <small>Total orders</small>
             <strong>{initialOrders.length}</strong>
             <span className="muted">All recorded jobs</span>
@@ -307,6 +369,7 @@ export function OrderWorkspace({
             <div className="stat-icon">
               <Clock3 size={19} />
             </div>
+
             <small>Active orders</small>
             <strong>{inProgress}</strong>
             <span className="muted">Moving through the lab</span>
@@ -316,6 +379,7 @@ export function OrderWorkspace({
             <div className="stat-icon">
               <CheckCircle2 size={19} />
             </div>
+
             <small>Completed</small>
             <strong>{completed}</strong>
             <span className="muted">Finished orders</span>
@@ -339,6 +403,7 @@ export function OrderWorkspace({
           <div className="order-toolbar">
             <label className="search-box">
               <Search size={16} />
+
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -348,17 +413,20 @@ export function OrderWorkspace({
 
             <label className="filter-box">
               <Filter size={15} />
+
               <select
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
               >
                 <option value="all">All statuses</option>
+
                 {statuses.map((item) => (
                   <option key={item.value} value={item.value}>
                     {item.label}
                   </option>
                 ))}
               </select>
+
               <ChevronDown size={14} />
             </label>
 
@@ -366,6 +434,7 @@ export function OrderWorkspace({
               className="btn btn-quiet refresh-button"
               onClick={() => router.refresh()}
               title="Refresh orders"
+              disabled={busy}
             >
               <RefreshCw size={15} />
             </button>
@@ -392,6 +461,7 @@ export function OrderWorkspace({
                         <strong className="order-number">
                           {orderCode(order.order_number)}
                         </strong>
+
                         <span className="table-sub">
                           Optical prescription
                         </span>
@@ -401,6 +471,7 @@ export function OrderWorkspace({
                         <strong>
                           {order.customer_name || "Customer"}
                         </strong>
+
                         <span className="table-sub">
                           {order.customer_phone || "No phone added"}
                         </span>
@@ -425,7 +496,10 @@ export function OrderWorkspace({
                             value={order.status}
                             disabled={busy}
                             onChange={(e) =>
-                              handleStatusChange(order.id, e.target.value)
+                              handleStatusChange(
+                                order.id,
+                                e.target.value
+                              )
                             }
                           >
                             {statuses.map((item) => (
@@ -494,7 +568,10 @@ export function OrderWorkspace({
               </p>
 
               {!initialOrders.length && (
-                <button className="btn btn-primary" onClick={openCreate}>
+                <button
+                  className="btn btn-primary"
+                  onClick={openCreate}
+                >
                   <Plus size={16} />
                   Create first order
                 </button>
@@ -508,6 +585,8 @@ export function OrderWorkspace({
           Order records are private to your account.
         </p>
       </section>
+
+      {/* CREATE / EDIT ORDER MODAL */}
 
       {showForm && (
         <div
@@ -544,6 +623,7 @@ export function OrderWorkspace({
                 className="icon-button"
                 onClick={closeForm}
                 aria-label="Close"
+                disabled={busy}
               >
                 <X size={19} />
               </button>
@@ -561,12 +641,15 @@ export function OrderWorkspace({
                 />
               )}
 
+              {/* CUSTOMER DETAILS */}
+
               <div className="form-section">
                 <h3>Customer details</h3>
 
                 <div className="form-grid two">
                   <label className="field">
                     <span>Customer name *</span>
+
                     <input
                       name="customer_name"
                       required
@@ -577,6 +660,7 @@ export function OrderWorkspace({
 
                   <label className="field">
                     <span>Phone number</span>
+
                     <input
                       name="phone"
                       defaultValue={editingOrder?.customer_phone ?? ""}
@@ -586,19 +670,25 @@ export function OrderWorkspace({
                 </div>
               </div>
 
+              {/* ORDER DETAILS */}
+
               <div className="form-section">
                 <h3>Order details</h3>
 
                 <div className="form-grid two">
                   <label className="field">
                     <span>Lens / order type *</span>
+
                     <select
                       name="order_type"
                       defaultValue={
                         editingOrder?.order_type ?? "single_vision"
                       }
                     >
-                      <option value="single_vision">Single Vision</option>
+                      <option value="single_vision">
+                        Single Vision
+                      </option>
+
                       <option value="bifocal">Bifocal</option>
                       <option value="progressive">Progressive</option>
                     </select>
@@ -606,6 +696,7 @@ export function OrderWorkspace({
 
                   <label className="field">
                     <span>PD (mm)</span>
+
                     <input
                       name="pd"
                       defaultValue={fieldValue(
@@ -618,9 +709,12 @@ export function OrderWorkspace({
                 </div>
               </div>
 
+              {/* PRESCRIPTION */}
+
               <div className="form-section">
                 <h3>
                   Prescription
+
                   <span className="section-hint">
                     Enter values as written on the prescription
                   </span>
@@ -629,25 +723,4 @@ export function OrderWorkspace({
                 <div className="rx-table">
                   <div className="rx-head">
                     <span>Eye</span>
-                    <span>SPH</span>
-                    <span>CYL</span>
-                    <span>AXIS</span>
-                    <span>ADD</span>
-                  </div>
-
-                  <div className="rx-row">
-                    <strong>Right (OD)</strong>
-                    <input name="right_sphere" placeholder="-2.00"
-                      defaultValue={fieldValue(editingOrder?.prescription?.right_eye, "sphere")} />
-                    <input name="right_cylinder" placeholder="-0.50"
-                      defaultValue={fieldValue(editingOrder?.prescription?.right_eye, "cylinder")} />
-                    <input name="right_axis" placeholder="180"
-                      defaultValue={fieldValue(editingOrder?.prescription?.right_eye, "axis")} />
-                    <input name="right_add" placeholder="+1.00"
-                      defaultValue={fieldValue(editingOrder?.prescription?.right_eye, "add")} />
-                  </div>
-
-                  <div className="rx-row">
-                    <strong>Left (OS)</strong>
-                    <input name="left_sphere" placeholder="-1.75"
-                      defaultValue={fieldValue(editing
+                   
