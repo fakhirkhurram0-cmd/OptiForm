@@ -1,95 +1,171 @@
 
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const router = useRouter();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
+  async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
-    if (error) {
-      setError(error.message);
+      if (error) {
+        setError(
+          error.message === "Email not confirmed"
+            ? "Please confirm your email address before signing in."
+            : error.message
+        );
+        return;
+      }
+
+      router.replace("/workspace");
+      router.refresh();
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    router.replace("/workspace");
-    router.refresh();
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-950 p-5">
-      <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-8 text-white shadow-xl">
-        <h1 className="text-3xl font-bold text-center">OptiForm</h1>
-        <p className="mt-2 mb-8 text-center text-slate-400">
-          Sign in to your account
-        </p>
+    <main className="shell">
+      <header className="topbar">
+        <Link href="/" className="brand">
+          <span className="brand-mark">O</span>
+          <span>OPTIFORM</span>
+        </Link>
 
-        <form onSubmit={handleLogin} className="space-y-5">
-          <div>
-            <label className="mb-2 block text-sm">Email Address</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none focus:border-blue-500"
-            />
+        <div className="navlinks">
+          <span>OPTICAL BUSINESS MANAGEMENT</span>
+          <span>SECURE ACCESS</span>
+        </div>
+
+        <Link href="/signup" className="btn">
+          Create Account
+        </Link>
+      </header>
+
+      <section className="auth-wrap">
+        <div className="auth-scene" aria-hidden="true">
+          <div className="stage">
+            <div className="stage-glow" />
+            <div className="optic-orbit">
+              <div className="lens-core" />
+              <span className="orbit-dot one" />
+              <span className="orbit-dot two" />
+              <span className="orbit-dot three" />
+            </div>
+          </div>
+        </div>
+
+        <div className="auth-card">
+          <div className="eyebrow">
+            <span>✦</span>
+            YOUR BUSINESS, REIMAGINED
           </div>
 
-          <div>
-            <label className="mb-2 block text-sm">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none focus:border-blue-500"
-            />
-          </div>
-
-          {error && (
-            <p className="rounded-lg bg-red-950 p-3 text-sm text-red-300">
-              {error}
+          <div style={{ marginTop: 24, marginBottom: 28 }}>
+            <h1>Welcome back.</h1>
+            <p className="subtle">
+              Sign in to your OptiForm account and manage your optical
+              business with confidence.
             </p>
-          )}
+          </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-blue-600 p-3 font-semibold hover:bg-blue-700 disabled:opacity-50"
+          <form onSubmit={handleLogin}>
+            <div className="field">
+              <label htmlFor="login-email">EMAIL ADDRESS</label>
+              <input
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="login-password">PASSWORD</label>
+              <input
+                id="login-password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+              />
+            </div>
+
+            {error && (
+              <div className="notice notice-error" role="alert">
+                <span>!</span>
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn btn-primary full"
+              style={{ marginTop: 12, padding: 15 }}
+            >
+              {loading ? "Authenticating..." : "Sign In to OptiForm"}
+              {!loading && <span>→</span>}
+            </button>
+          </form>
+
+          <div className="separator">SECURE ACCOUNT ACCESS</div>
+
+          <p
+            className="subtle"
+            style={{ textAlign: "center", fontSize: 12 }}
           >
-            {loading ? "Signing in..." : "Sign In"}
-          </button>
-        </form>
+            Don't have an account?{" "}
+            <Link
+              href="/signup"
+              style={{ color: "#91d1ff", fontWeight: 700 }}
+            >
+              Create your account →
+            </Link>
+          </p>
 
-        <p className="mt-6 text-center text-sm text-slate-400">
-          Don't have an account?{" "}
-          <Link href="/signup" className="text-blue-400 hover:underline">
-            Create Account
-          </Link>
-        </p>
-      </div>
+          <div
+            style={{
+              marginTop: 28,
+              paddingTop: 18,
+              borderTop: "1px solid rgba(157,190,226,.14)",
+              textAlign: "center",
+            }}
+          >
+            <span
+              className="muted"
+              style={{ fontSize: 10, letterSpacing: ".12em" }}
+            >
+              OPTIFORM · SMART OPTICAL MANAGEMENT
+            </span>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
