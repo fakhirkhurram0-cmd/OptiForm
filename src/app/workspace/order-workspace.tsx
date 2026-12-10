@@ -641,8 +641,6 @@ export function OrderWorkspace({
                 />
               )}
 
-              {/* CUSTOMER DETAILS */}
-
               <div className="form-section">
                 <h3>Customer details</h3>
 
@@ -670,8 +668,6 @@ export function OrderWorkspace({
                 </div>
               </div>
 
-              {/* ORDER DETAILS */}
-
               <div className="form-section">
                 <h3>Order details</h3>
 
@@ -688,7 +684,6 @@ export function OrderWorkspace({
                       <option value="single_vision">
                         Single Vision
                       </option>
-
                       <option value="bifocal">Bifocal</option>
                       <option value="progressive">Progressive</option>
                     </select>
@@ -709,12 +704,9 @@ export function OrderWorkspace({
                 </div>
               </div>
 
-              {/* PRESCRIPTION */}
-
               <div className="form-section">
                 <h3>
                   Prescription
-
                   <span className="section-hint">
                     Enter values as written on the prescription
                   </span>
@@ -723,4 +715,7 @@ export function OrderWorkspace({
                 <div className="rx-table">
                   <div className="rx-head">
                     <span>Eye</span>
-                   
+                    <span>SPH</span>
+                    <span>CYL</span>
+                    <span>AXIS</span>
+                    <s
