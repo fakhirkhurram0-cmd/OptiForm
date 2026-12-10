@@ -1083,4 +1083,5 @@ button, input { font: inherit; }
   .stats {
     grid-template-columns: repeat(3,minmax(0,1fr));
     gap: 7px;
-  
+    }
+}
