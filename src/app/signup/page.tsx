@@ -1,14 +1,14 @@
 
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function SignupPage() {
   const router = useRouter();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -17,7 +17,7 @@ export default function SignupPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSignup(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSignup(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
     setMessage("");
@@ -29,104 +29,182 @@ export default function SignupPage() {
       return;
     }
 
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { full_name: name },
-        emailRedirectTo: `${window.location.origin}/workspace`,
-      },
-    });
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: {
+            full_name: name.trim(),
+          },
+          emailRedirectTo: `${window.location.origin}/workspace`,
+        },
+      });
 
-    if (error) {
-      setError(error.message);
+      if (error) {
+        setError(error.message);
+        return;
+      }
+
+      if (data.session) {
+        router.replace("/workspace");
+        router.refresh();
+        return;
+      }
+
+      setMessage(
+        "Your account has been created! Please check your email to confirm your address before signing in."
+      );
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    if (data.session) {
-      router.replace("/workspace");
-      router.refresh();
-      return;
-    }
-
-    setMessage("Account created. Please check your email to confirm your account.");
-    setLoading(false);
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-950 p-5">
-      <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-8 text-white shadow-xl">
-        <h1 className="text-3xl font-bold text-center">OptiForm</h1>
-        <p className="mt-2 mb-8 text-center text-slate-400">
-          Create your account
-        </p>
+    <main className="shell">
+      <header className="topbar">
+        <Link href="/" className="brand">
+          <span className="brand-mark">O</span>
+          <span>OPTIFORM</span>
+        </Link>
 
-        <form onSubmit={handleSignup} className="space-y-5">
-          <div>
-            <label className="mb-2 block text-sm">Full Name</label>
-            <input
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Enter your name"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white"
-            />
+        <div className="navlinks">
+          <span>OPTICAL BUSINESS MANAGEMENT</span>
+          <span>CREATE YOUR ACCOUNT</span>
+        </div>
+
+        <Link href="/login" className="btn">
+          Sign In
+        </Link>
+      </header>
+
+      <section className="auth-wrap">
+        <div className="auth-scene" aria-hidden="true">
+          <div className="stage">
+            <div className="stage-glow" />
+            <div className="optic-orbit">
+              <div className="lens-core" />
+              <span className="orbit-dot one" />
+              <span className="orbit-dot two" />
+              <span className="orbit-dot three" />
+            </div>
+          </div>
+        </div>
+
+        <div className="auth-card">
+          <div className="eyebrow">
+            <span>✦</span>
+            START YOUR JOURNEY
           </div>
 
-          <div>
-            <label className="mb-2 block text-sm">Email Address</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm">Password</label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Create a password"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white"
-            />
-          </div>
-
-          {error && (
-            <p className="rounded-lg bg-red-950 p-3 text-sm text-red-300">
-              {error}
+          <div style={{ marginTop: 24, marginBottom: 25 }}>
+            <h1>Create account.</h1>
+            <p className="subtle">
+              Set up your OptiForm account and bring your optical
+              business management into one intelligent workspace.
             </p>
-          )}
+          </div>
 
-          {message && (
-            <p className="rounded-lg bg-green-950 p-3 text-sm text-green-300">
-              {message}
-            </p>
-          )}
+          <form onSubmit={handleSignup}>
+            <div className="field">
+              <label htmlFor="signup-name">FULL NAME</label>
+              <input
+                id="signup-name"
+                type="text"
+                autoComplete="name"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Enter your full name"
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-blue-600 p-3 font-semibold hover:bg-blue-700 disabled:opacity-50"
+            <div className="field">
+              <label htmlFor="signup-email">EMAIL ADDRESS</label>
+              <input
+                id="signup-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="signup-password">CREATE PASSWORD</label>
+              <input
+                id="signup-password"
+                type="password"
+                autoComplete="new-password"
+                minLength={6}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimum 6 characters"
+              />
+            </div>
+
+            {error && (
+              <div className="notice notice-error" role="alert">
+                <span>!</span>
+                {error}
+              </div>
+            )}
+
+            {message && (
+              <div className="notice notice-success" role="status">
+                <span>✓</span>
+                {message}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn btn-primary full"
+              style={{ marginTop: 12, padding: 15 }}
+            >
+              {loading ? "Creating Account..." : "Create My Account"}
+              {!loading && <span>→</span>}
+            </button>
+          </form>
+
+          <div className="separator">YOUR BUSINESS STARTS HERE</div>
+
+          <p
+            className="subtle"
+            style={{ textAlign: "center", fontSize: 12 }}
           >
-            {loading ? "Creating Account..." : "Create Account"}
-          </button>
-        </form>
+            Already have an account?{" "}
+            <Link
+              href="/login"
+              style={{ color: "#91d1ff", fontWeight: 700 }}
+            >
+              Sign In →
+            </Link>
+          </p>
 
-        <p className="mt-6 text-center text-sm text-slate-400">
-          Already registered?{" "}
-          <Link href="/login" className="text-blue-400 hover:underline">
-            Sign In
-          </Link>
-        </p>
-      </div>
+          <div
+            style={{
+              marginTop: 28,
+              paddingTop: 18,
+              borderTop: "1px solid rgba(157,190,226,.14)",
+              textAlign: "center",
+            }}
+          >
+            <span
+              className="muted"
+              style={{ fontSize: 10, letterSpacing: ".12em" }}
+            >
+              OPTIFORM · SMART OPTICAL MANAGEMENT
+            </span>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
