@@ -1085,3 +1085,159 @@ button, input { font: inherit; }
     gap: 7px;
     }
 }
+.prescription-page {
+  min-height: 100vh;
+  padding: 32px;
+  color: #eaf4ff;
+  background:
+    radial-gradient(ellipse at 80% 0%, #123c68 0%, transparent 45%),
+    #071426;
+}
+
+.prescription-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.prescription-eyebrow {
+  color: #60baff;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.prescription-header h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  margin: 10px 0;
+}
+
+.prescription-header p,
+.prescription-panel p {
+  color: #91a9c4;
+}
+
+.prescription-status {
+  border: 1px solid #28608e;
+  background: #102c49;
+  padding: 10px 15px;
+  border-radius: 30px;
+  font-size: 11px;
+}
+
+.prescription-panel {
+  background: linear-gradient(145deg,
+    rgba(26, 58, 91, .88),
+    rgba(9, 26, 46, .96));
+  border: 1px solid rgba(120, 183, 235, .2);
+  border-radius: 20px;
+  padding: 25px;
+  margin-bottom: 22px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, .22);
+}
+
+.prescription-panel h2 {
+  margin-top: 0;
+}
+
+.prescription-upload {
+  display: block;
+  margin-top: 20px;
+  padding: 25px;
+  text-align: center;
+  border: 1px dashed #459bd7;
+  border-radius: 15px;
+  cursor: pointer;
+  color: #8ed1ff;
+}
+
+.prescription-upload input {
+  display: none;
+}
+
+.ocr-result {
+  margin-top: 20px;
+}
+
+.prescription-page input,
+.prescription-page select,
+.prescription-page textarea {
+  width: 100%;
+  padding: 12px;
+  color: white;
+  background: #091b30;
+  border: 1px solid #294967;
+  border-radius: 10px;
+  outline: none;
+  min-width: 0;
+}
+
+.prescription-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.prescription-fields label,
+.prescription-select {
+  display: block;
+  color: #a8c6e2;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.prescription-fields input {
+  margin-top: 8px;
+}
+
+.eye-section {
+  padding: 20px;
+  margin: 20px 0;
+  border: 1px solid rgba(115, 177, 224, .17);
+  border-radius: 15px;
+  background: rgba(3, 17, 32, .35);
+}
+
+.eye-section h3 {
+  color: #73c4ff;
+  margin-top: 0;
+}
+
+.prescription-save {
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 12px;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(110deg, #087bd3, #36b5ed);
+}
+
+.prescription-save:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.prescription-message {
+  margin-top: 15px;
+}
+
+@media(max-width: 650px) {
+  .prescription-page {
+    padding: 18px 14px;
+  }
+
+  .prescription-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .prescription-panel {
+    padding: 17px;
+  }
+
+  .prescription-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
