@@ -631,3 +631,227 @@ export function OrderWorkspace({
                       name="right_axis"
                       placeholder="180"
   
+/>
+                    <input
+                      name="right_add"
+                      placeholder="+2.00"
+                      defaultValue={fieldValue(editingOrder?.prescription?.right_eye, "add")}
+                    />
+                  </div>
+
+                  <div className="rx-row">
+                    <strong>Left (OS)</strong>
+                    <input
+                      name="left_sphere"
+                      placeholder="-2.00"
+                      defaultValue={fieldValue(editingOrder?.prescription?.left_eye, "sphere")}
+                    />
+                    <input
+                      name="left_cylinder"
+                      placeholder="-0.50"
+                      defaultValue={fieldValue(editingOrder?.prescription?.left_eye, "cylinder")}
+                    />
+                    <input
+                      name="left_axis"
+                      placeholder="180"
+                      defaultValue={fieldValue(editingOrder?.prescription?.left_eye, "axis")}
+                    />
+                    <input
+                      name="left_add"
+                      placeholder="+2.00"
+                      defaultValue={fieldValue(editingOrder?.prescription?.left_eye, "add")}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-section">
+                <h3>Lens details</h3>
+                <div className="form-grid two">
+                  <label className="field">
+                    <span>Lens material</span>
+                    <input
+                      name="lens_material"
+                      placeholder="CR-39, Polycarbonate, High Index"
+                      defaultValue={fieldValue(editingOrder?.lens_details, "material")}
+                    />
+                  </label>
+                  <label className="field">
+                    <span>Lens coating</span>
+                    <input
+                      name="lens_coating"
+                      placeholder="BlueCut, Anti-Reflective, UV"
+                      defaultValue={fieldValue(editingOrder?.lens_details, "coating")}
+                    />
+                  </label>
+                  <label className="field">
+                    <span>Lens tint</span>
+                    <input
+                      name="lens_tint"
+                      placeholder="Clear, Photochromic, Tinted"
+                      defaultValue={fieldValue(editingOrder?.lens_details, "tint")}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="form-section">
+                <h3>Frame details</h3>
+                <div className="form-grid two">
+                  <label className="field">
+                    <span>Frame type</span>
+                    <input
+                      name="frame_type"
+                      placeholder="Full rim, Half rim, Rimless"
+                      defaultValue={fieldValue(editingOrder?.frame_details, "frame_type")}
+                    />
+                  </label>
+                  <label className="field">
+                    <span>Frame model</span>
+                    <input
+                      name="frame_model"
+                      placeholder="Brand or model"
+                      defaultValue={fieldValue(editingOrder?.frame_details, "frame_model")}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="form-section">
+                <h3>Laboratory instructions</h3>
+                <label className="field">
+                  <span>Additional instructions</span>
+                  <textarea
+                    name="lab_instructions"
+                    placeholder="Enter special fitting, edging or laboratory instructions..."
+                    defaultValue={editingOrder?.lab_instructions ?? ""}
+                  />
+                </label>
+              </div>
+
+              {error && <div className="notice notice-error">{error}</div>}
+
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  onClick={closeForm}
+                  disabled={busy}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={busy}
+                >
+                  {busy ? (
+                    <><LoaderCircle size={16} /> Saving...</>
+                  ) : (
+                    <><CheckCircle2 size={16} /> {editingOrder ? "Save changes" : "Create order"}</>
+                  )}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+
+      {viewingOrder && (
+        <div className="modal-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setViewingOrder(null);
+        }}>
+          <section className="order-modal" role="dialog" aria-modal="true">
+            <div className="modal-heading">
+              <div>
+                <span className="eyebrow">ORDER DETAILS</span>
+                <h2>{orderCode(viewingOrder.order_number)}</h2>
+                <p className="muted">{viewingOrder.customer_name}</p>
+              </div>
+              <button
+                className="icon-button"
+                onClick={() => setViewingOrder(null)}
+                aria-label="Close"
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <div className="form-section">
+              <h3>Customer</h3>
+              <p>{viewingOrder.customer_name}</p>
+              <p>{viewingOrder.customer_phone || "No phone added"}</p>
+              <p>{orderTypeLabels[viewingOrder.order_type]}</p>
+              <p>{dateLabel(viewingOrder.created_at)}</p>
+              <span className={statusClass(viewingOrder.status)}>
+                {statuses.find(s => s.value === viewingOrder.status)?.label}
+              </span>
+            </div>
+
+            <div className="form-section">
+              <h3>Prescription</h3>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Eye</th>
+                      <th>SPH</th>
+                      <th>CYL</th>
+                      <th>AXIS</th>
+                      <th>ADD</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(["right_eye", "left_eye"] as const).map((eye) => (
+                      <tr key={eye}>
+                        <td>{eye === "right_eye" ? "OD" : "OS"}</td>
+                        <td>{displayValue(viewingOrder.prescription?.[eye]?.sphere)}</td>
+                        <td>{displayValue(viewingOrder.prescription?.[eye]?.cylinder)}</td>
+                        <td>{displayValue(viewingOrder.prescription?.[eye]?.axis)}</td>
+                        <td>{displayValue(viewingOrder.prescription?.[eye]?.add)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p>PD: {displayValue(viewingOrder.prescription?.pd)} mm</p>
+            </div>
+
+            <div className="form-section">
+              <h3>Lens and frame</h3>
+              <p>Material: {displayValue(viewingOrder.lens_details?.material)}</p>
+              <p>Coating: {displayValue(viewingOrder.lens_details?.coating)}</p>
+              <p>Tint: {displayValue(viewingOrder.lens_details?.tint)}</p>
+              <p>Frame: {displayValue(viewingOrder.frame_details?.frame_type)}</p>
+              <p>Model: {displayValue(viewingOrder.frame_details?.frame_model)}</p>
+              <p>Lab instructions: {displayValue(viewingOrder.lab_instructions)}</p>
+            </div>
+
+            <div className="modal-footer">
+              <button
+                className="btn btn-quiet"
+                onClick={() => setViewingOrder(null)}
+              >
+                Close
+              </button>
+              <button
+                className="btn btn-primary"
+                onClick={() => openEdit(viewingOrder)}
+              >
+                <Pencil size={15} /> Edit order
+              </button>
+              <button
+                className="btn btn-danger"
+                disabled={busy}
+                onClick={() => handleDelete(viewingOrder)}
+              >
+                <Trash2 size={15} /> Delete
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+    </main>
+  );
+          }
+                      
