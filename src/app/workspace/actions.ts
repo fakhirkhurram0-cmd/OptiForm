@@ -1,3 +1,4 @@
+
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -6,9 +7,15 @@ import { createClient } from "@/lib/supabase/server";
 type ActionResult = { ok: true } | { ok: false; error: string };
 
 const ORDER_TYPES = ["single_vision", "bifocal", "progressive"] as const;
+
 const ORDER_STATUSES = [
-  "draft", "submitted", "in_progress", "ready",
-  "dispatched", "completed", "cancelled"
+  "draft",
+  "submitted",
+  "in_progress",
+  "ready",
+  "dispatched",
+  "completed",
+  "cancelled",
 ] as const;
 
 function value(formData: FormData, key: string) {
@@ -17,20 +24,30 @@ function value(formData: FormData, key: string) {
 
 async function getUser() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   return { supabase, user };
 }
 
-export async function createOrder(formData: FormData): Promise<ActionResult> {
+export async function createOrder(
+  formData: FormData
+): Promise<ActionResult> {
   const { supabase, user } = await getUser();
-  if (!user) return { ok: false, error: "Please sign in again." };
+
+  if (!user) {
+    return { ok: false, error: "Please sign in again." };
+  }
 
   const customerName = value(formData, "customer_name");
   const phone = value(formData, "phone");
   const orderType = value(formData, "order_type");
 
-  if (!customerName) return { ok: false, error: "Customer name is required." };
+  if (!customerName) {
+    return { ok: false, error: "Customer name is required." };
+  }
+
   if (!ORDER_TYPES.includes(orderType as typeof ORDER_TYPES[number])) {
     return { ok: false, error: "Invalid order type." };
   }
@@ -60,7 +77,10 @@ export async function createOrder(formData: FormData): Promise<ActionResult> {
       .single();
 
     if (error || !customer) {
-      return { ok: false, error: error?.message ?? "Could not save customer." };
+      return {
+        ok: false,
+        error: error?.message ?? "Could not save customer.",
+      };
     }
 
     customerId = customer.id;
@@ -71,7 +91,9 @@ export async function createOrder(formData: FormData): Promise<ActionResult> {
       .eq("id", customerId)
       .eq("owner_id", user.id);
 
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      return { ok: false, error: error.message };
+    }
   }
 
   const prescription = {
@@ -101,18 +123,22 @@ export async function createOrder(formData: FormData): Promise<ActionResult> {
     frame_model: value(formData, "frame_model"),
   };
 
-  const { error } = await supabase.from("optical_orders").insert({
-    owner_id: user.id,
-    customer_id: customerId,
-    order_type: orderType,
-    status: "draft",
-    prescription,
-    lens_details: lensDetails,
-    frame_details: frameDetails,
-    lab_instructions: value(formData, "lab_instructions") || null,
-  });
+  const { error } = await supabase
+    .from("optical_orders")
+    .insert({
+      owner_id: user.id,
+      customer_id: customerId,
+      order_type: orderType,
+      status: "draft",
+      prescription,
+      lens_details: lensDetails,
+      frame_details: frameDetails,
+      lab_instructions: value(formData, "lab_instructions") || null,
+    });
 
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return { ok: false, error: error.message };
+  }
 
   revalidatePath("/workspace");
   return { ok: true };
@@ -123,7 +149,10 @@ export async function updateOrderStatus(
   status: string
 ): Promise<ActionResult> {
   const { supabase, user } = await getUser();
-  if (!user) return { ok: false, error: "Please sign in again." };
+
+  if (!user) {
+    return { ok: false, error: "Please sign in again." };
+  }
 
   if (!ORDER_STATUSES.includes(status as typeof ORDER_STATUSES[number])) {
     return { ok: false, error: "Invalid order status." };
@@ -140,24 +169,42 @@ export async function updateOrderStatus(
     .select("id")
     .maybeSingle();
 
-  if (error) return { ok: false, error: error.message };
-  if (!data) return { ok: false, error: "Order not found or access denied." };
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  if (!data) {
+    return {
+      ok: false,
+      error: "Order not found or access denied.",
+    };
+  }
 
   revalidatePath("/workspace");
   return { ok: true };
 }
 
-export async function updateOrder(formData: FormData): Promise<ActionResult> {
+export async function updateOrder(
+  formData: FormData
+): Promise<ActionResult> {
   const { supabase, user } = await getUser();
-  if (!user) return { ok: false, error: "Please sign in again." };
+
+  if (!user) {
+    return { ok: false, error: "Please sign in again." };
+  }
 
   const orderId = value(formData, "order_id");
   const customerName = value(formData, "customer_name");
   const phone = value(formData, "phone");
   const orderType = value(formData, "order_type");
 
-  if (!orderId) return { ok: false, error: "Order ID is missing." };
-  if (!customerName) return { ok: false, error: "Customer name is required." };
+  if (!orderId) {
+    return { ok: false, error: "Order ID is missing." };
+  }
+
+  if (!customerName) {
+    return { ok: false, error: "Customer name is required." };
+  }
 
   if (!ORDER_TYPES.includes(orderType as typeof ORDER_TYPES[number])) {
     return { ok: false, error: "Invalid order type." };
@@ -170,8 +217,16 @@ export async function updateOrder(formData: FormData): Promise<ActionResult> {
     .eq("owner_id", user.id)
     .maybeSingle();
 
-  if (orderError) return { ok: false, error: orderError.message };
-  if (!order) return { ok: false, error: "Order not found or access denied." };
+  if (orderError) {
+    return { ok: false, error: orderError.message };
+  }
+
+  if (!order) {
+    return {
+      ok: false,
+      error: "Order not found or access denied.",
+    };
+  }
 
   let customerId = order.customer_id;
 
@@ -187,8 +242,13 @@ export async function updateOrder(formData: FormData): Promise<ActionResult> {
       .select("id")
       .maybeSingle();
 
-    if (error) return { ok: false, error: error.message };
-    if (!customer) return { ok: false, error: "Customer not found." };
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+
+    if (!customer) {
+      return { ok: false, error: "Customer not found." };
+    }
   } else {
     const { data: customer, error } = await supabase
       .from("customers")
@@ -201,7 +261,10 @@ export async function updateOrder(formData: FormData): Promise<ActionResult> {
       .single();
 
     if (error || !customer) {
-      return { ok: false, error: error?.message ?? "Could not save customer." };
+      return {
+        ok: false,
+        error: error?.message ?? "Could not save customer.",
+      };
     }
 
     customerId = customer.id;
@@ -250,18 +313,30 @@ export async function updateOrder(formData: FormData): Promise<ActionResult> {
     .select("id")
     .maybeSingle();
 
-  if (error) return { ok: false, error: error.message };
-  if (!data) return { ok: false, error: "Order could not be updated." };
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  if (!data) {
+    return { ok: false, error: "Order could not be updated." };
+  }
 
   revalidatePath("/workspace");
   return { ok: true };
 }
 
-export async function deleteOrder(orderId: string): Promise<ActionResult> {
+export async function deleteOrder(
+  orderId: string
+): Promise<ActionResult> {
   const { supabase, user } = await getUser();
-  if (!user) return { ok: false, error: "Please sign in again." };
 
-  if (!orderId) return { ok: false, error: "Order ID is missing." };
+  if (!user) {
+    return { ok: false, error: "Please sign in again." };
+  }
+
+  if (!orderId) {
+    return { ok: false, error: "Order ID is missing." };
+  }
 
   const { data, error } = await supabase
     .from("optical_orders")
@@ -271,10 +346,17 @@ export async function deleteOrder(orderId: string): Promise<ActionResult> {
     .select("id")
     .maybeSingle();
 
-  if (error) return { ok: false, error: error.message };
-  if (!data) return { ok: false, error: "Order not found or access denied." };
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  if (!data) {
+    return {
+      ok: false,
+      error: "Order not found or access denied.",
+    };
+  }
 
   revalidatePath("/workspace");
   return { ok: true };
-    }
-
+}
